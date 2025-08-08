@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>视频下载页面</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; line-height: 1.6; }
+        .container { background-color: #f5f5f5; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .download-btn { display: inline-block; background-color: #4CAF50; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; margin-top: 20px; font-weight: bold; }
+        .download-btn:hover { background-color: #45a049; }
+        .troubleshooting { margin-top: 30px; }
+        .code-block { background-color: #f0f0f0; padding: 10px; border-radius: 4px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>视频下载页面</h1>
+        <p>由于浏览器安全限制或视频格式问题，网页上的视频可能无法直接播放。您可以选择以下选项：</p>
+
+        <h2>选项1: 直接下载视频</h2>
+        <p>点击下方按钮下载视频文件，然后使用本地播放器观看：</p>
+        <a href="video/9e5b6bc0034f82e73ffc4fb6b90acef7.mp4" download class="download-btn">下载视频</a>
+
+        <h2>选项2: 使用本地服务器播放</h2>
+        <p>如果您熟悉命令行，可以尝试使用Python内置服务器播放视频：</p>
+        <div class="code-block">
+            <p>1. 打开命令提示符(cmd)或PowerShell</p>
+            <p>2. 导航到视频所在文件夹：<code>cd C:\Users\Lucky\Desktop\minecraft</code></p>
+            <p>3. 启动服务器：<code>python -m http.server 8000</code></p>
+            <p>4. 在浏览器中访问：<code>http://localhost:8000/simple_video_test.html</code></p>
+        </div>
+
+        <div class="troubleshooting">
+            <h2>故障排除建议</h2>
+            <ul>
+                <li>确保您的浏览器支持MP4视频格式</li>
+                <li>尝试使用其他浏览器(Chrome、Firefox、Edge)播放</li>
+                <li>清除浏览器缓存和Cookie后重试</li>
+                <li>检查视频文件是否完整，可以尝试用本地视频播放器打开</li>
+                <li>如果视频文件损坏，可以尝试重新获取视频文件</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

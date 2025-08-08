@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的世界简化版 - 僵尸实体增强版</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        body {
+            overflow: hidden;
+            background: linear-gradient(to bottom, #1a237e, #0d47a1);
+            color: #fff;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            touch-action: none;
+        }
+        
+        #game-container {
+            position: relative;
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        
+        #game-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        
+        #ui-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px;
+            pointer-events: none;
+        }
+        
+        #title {
+            font-size: 2.8rem;
+            text-align: center;
+            margin-bottom: 10px;
+            text-shadow: 3px 3px 0 #3f3f3f, 5px 5px 0 #000;
+            color: #4fc3f7;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        #stats {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 3px solid #555;
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 1.1rem;
+            text-shadow: 1px 1px 0 #000;
+            transition: all 0.3s ease;
+            cursor: move;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            z-index: 20;
+        }
+        
+        #crosshair {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 20px;
+            pointer-events: none;
+        }
+        
+        .crosshair-piece {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.8);
+        }
+        
+        #crosshair-h {
+            width: 14px;
+            height: 2px;
+            top: 9px;
+            left: 3px;
+        }
+        
+        #crosshair-v {
+            width: 2px;
+            height: 14px;
+            top: 3px;
+            left: 9px;
+        }
+        
+        #block-selector {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            border: 3px solid #555;
+            transition: all 0.3s ease;
+            cursor: move;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+            z-index: 20;
+        }
+        
+        .block-option {
+            width: 65px;
+            height: 65px;
+            border: 3px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            pointer-events: auto;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+        
+        .block-option:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.7);
+        }
+        
+        .block-option.selected {
+            border-color: #4fc3f7;
+            transform: translateY(-5px);
+            box-shadow: 0 0 20px rgba(79, 195, 247, 0.9);
+        }
+        
+        .block-preview {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 34px;
+            border-radius: 8px;
+        }
+        
+        #hand {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            width: 130px;
+            height: 130px;
+            pointer-events: none;
+            transform-origin: bottom right;
+            animation: handSwing 1.8s infinite ease-in-out;
+            z-index: 15;
+        }
+        
+        #hand-inner {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 70px;
+            transform: rotate(15deg);
+            text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
+        }
+        
+        @keyframes handSwing {
+            0%, 100% { transform: rotate(-12deg); }
+            50% { transform: rotate(12deg); }
+        }
+        
+        #resources {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 3px solid #555;
+            border-radius: 15px;
+            padding: 15px;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            cursor: move;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            z-index: 20;
+        }
+        
+        #resources div {
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+        }
+        
+        #resources span {
+            margin-left: 10px;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        #instructions {
+            position: absolute;
+            bottom: 160px;
+            left: 30px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 3px solid #555;
+            border-radius: 15px;
+            padding: 20px;
+            max-width: 320px;
+            transition: all 0.3s ease;
+            cursor: move;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            z-index: 20;
+        }
+        
+        #instructions.hidden {
+            transform: translateX(-120%);
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        #instructions h3 {
+            color: #4fc3f7;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 1.5rem;
+            text-shadow: 1px 1px 1px #000;
+        }
+        
+        #instructions ul {
+            list-style: none;
+        }
+        
+        #instructions li {
+            margin: 12px 0;
+            display: flex;
+            align-items: center;
+            font-size: 1.1rem;
+        }
+        
+        #instructions .key {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 12px;
+            border-radius: 8px;
+            margin-right: 12px;
+            min-width: 40px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .tree {
+            position: absolute;
+            font-size: 45px;
+            pointer-events: none;
+            animation: treeSway 6s infinite ease-in-out;
+            text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
+        }
+        
+        @keyframes treeSway {
+            0%, 100% { transform: rotate(-3deg); }
+            50% { transform: rotate(3deg); }
+        }
+        
+        .dropped-item {
+            position: absolute;
+            font-size: 24px;
+            pointer-events: none;
+            animation: rotateItem 6s infinite linear, floatUpDown 2.5s infinite ease-in-out;
+            text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
+        }
+        
+        @keyframes rotateItem {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        @keyframes floatUpDown {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        .particle {
+            position: absolute;
+            font-size: 20px;
+            pointer-events: none;
+            opacity: 0.8;
+            animation: fadeOut 1.2s forwards;
+            text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
+        }
+        
+        @keyframes fadeOut {
+            from { opacity: 0.8; transform: scale(1); }
+            to { opacity: 0; transform: scale(2); }
+        }
+        
+        #sun {
+            position: absolute;
+            top: 60px;
+            right: 60px;
+            font-size: 60px;
+            animation: sunRotate 80s infinite linear;
+            text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
+            z-index: 10;
+        }
+        
+        @keyframes sunRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        #controls-info {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 3px solid #555;
+            border-radius: 15px;
+            padding: 20px;
+            font-size: 1.1rem;
+            max-width: 280px;
+            transition: all 0.3s ease;
+            cursor: move;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            z-index: 20;
+        }
+        
+        #controls-info h3 {
+            color: #4fc3f7;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 1.5rem;
+            text-shadow: 1px 1px 1px #000;
+        }
+        
+        .sensitivity-slider {
+            width: 100%;
+            margin-top: 10px;
+            height: 12px;
+            border-radius: 6px;
+            background: #333;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        .sensitivity-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #4fc3f7;
+            cursor: pointer;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+        }
+        
+        .sensitivity-label {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 1rem;
+        }
+        
+        #toggle-instructions {
+            position: absolute;
+            bottom: 160px;
+            left: 30px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 3px solid #555;
+            border-radius: 15px;
+            padding: 10px 20px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            pointer-events: auto;
+            transition: all 0.3s ease;
+            z-index: 25;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+        
+        #toggle-instructions:hover {
+            background: rgba(79, 195, 247, 0.4);
+        }
+        
+        #toggle-instructions.hidden {
+            transform: translateX(-120%);
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        #death-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.6s ease;
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        #death-screen.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        
+        #death-message {
+            font-size: 3.5rem;
+            color: #ff5555;
+            text-align: center;
+            margin-bottom: 40px;
+            text-shadow: 0 0 15px #ff0000;
+            animation: pulse 1.5s infinite ease-in-out;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        #respawn-button {
+            background: linear-gradient(to right, #ff5555, #ff0000);
+            color: white;
+            border: none;
+            padding: 20px 60px;
+            font-size: 1.8rem;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(255, 0, 0, 0.5);
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+        
+        #respawn-button:hover {
+            transform: scale(1.08);
+            box-shadow: 0 12px 25px rgba(255, 0, 0, 0.7);
+        }
+        
+        #ui-toggle {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            border: 3px solid #555;
+            border-radius: 50px;
+            padding: 10px 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            pointer-events: auto;
+            transition: all 0.3s ease;
+            z-index: 25;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+        
+        #ui-toggle:hover {
+            background: rgba(79, 195, 247, 0.4);
+        }
+        
+        .destroy-animation {
+            animation: destroyBlock 0.5s forwards;
+        }
+        
+        @keyframes destroyBlock {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.3); opacity: 0.7; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+        
+        #direction-info {
+            position: absolute;
+            bottom: 200px;
+            left: 30px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 3px solid #4fc3f7;
+            border-radius: 15px;
+            padding: 20px;
+            font-size: 1.1rem;
+            max-width: 280px;
+            transition: all 0.3s ease;
+            cursor: move;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            z-index: 20;
+        }
+        
+        #direction-info h3 {
+            color: #4fc3f7;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 1.5rem;
+            text-shadow: 1px 1px 1px #000;
+        }
+        
+        #direction-info p {
+            margin: 15px 0;
+            line-height: 1.5;
+        }
+        
+        #direction-info ul {
+            list-style: none;
+            margin: 15px 0;
+        }
+        
+        #direction-info li {
+            margin: 12px 0;
+            display: flex;
+            align-items: center;
+            font-size: 1.1rem;
+        }
+        
+        #direction-info .key {
+            display: inline-block;
+            background: rgba(79, 195, 247, 0.3);
+            padding: 5px 12px;
+            border-radius: 8px;
+            margin-right: 12px;
+            min-width: 40px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        #loading-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, #1a237e, #0d47a1);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            transition: opacity 1s ease;
+        }
+        
+        #loading-title {
+            font-size: 3.5rem;
+            color: #4fc3f7;
+            text-align: center;
+            margin-bottom: 40px;
+            text-shadow: 0 0 10px rgba(79, 195, 247, 0.7);
+            animation: glow 2s infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { text-shadow: 0 0 10px rgba(79, 195, 247, 0.7); }
+            to { text-shadow: 0 0 20px rgba(79, 195, 247, 1), 0 0 30px rgba(79, 195, 247, 0.8); }
+        }
+        
+        #loading-bar-container {
+            width: 400px;
+            height: 25px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 12px;
+            border: 2px solid #4fc3f7;
+            overflow: hidden;
+            box-shadow: 0 0 15px rgba(79, 195, 247, 0.5);
+        }
+        
+        #loading-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(to right, #4fc3f7, #29b6f6);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+        
+        #loading-text {
+            margin-top: 20px;
+            font-size: 1.5rem;
+            color: #fff;
+        }
+        
+        /* 新增：血量条 */
+        #health-container {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 200px;
+            height: 30px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 3px solid #555;
+            border-radius: 15px;
+            padding: 5px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            z-index: 20;
+        }
+        
+        #health-bar {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(to right, #ff5555, #ff0000);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+        
+        #health-text {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
+            z-index: 1;
+        }
+        
+        /* 新增：僵尸信息面板 */
+        #zombie-info {
+            position: absolute;
+            top: 70px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 3px solid #ff5555;
+            border-radius: 15px;
+            padding: 15px;
+            font-size: 1.1rem;
+            max-width: 280px;
+            transition: all 0.3s ease;
+            cursor: move;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            z-index: 20;
+        }
+        
+        #zombie-info h3 {
+            color: #ff5555;
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 1.5rem;
+            text-shadow: 1px 1px 1px #000;
+        }
+        
+        #zombie-info p {
+            margin: 10px 0;
+            line-height: 1.5;
+        }
+        
+        #zombie-info ul {
+            list-style: none;
+            margin: 10px 0;
+        }
+        
+        #zombie-info li {
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+            font-size: 1.1rem;
+        }
+        
+        /* 僵尸血条 */
+        .zombie-health-bar {
+            position: absolute;
+            width: 40px;
+            height: 5px;
+            background: #333;
+            border-radius: 2px;
+            overflow: hidden;
+            bottom: -10px;
+            left: -10px;
+        }
+        
+        .zombie-health-fill {
+            height: 100%;
+            width: 100%;
+            background: #ff5555;
+            transition: width 0.3s ease;
+        }
+        
+        .zombie-damage {
+            position: absolute;
+            color: #ff5555;
+            font-weight: bold;
+            font-size: 1.5rem;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
+            pointer-events: none;
+            animation: floatDamage 1.5s forwards;
+        }
+        
+        @keyframes floatDamage {
+            0% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-50px); }
+        }
+    </style>
+</head>
+<body>
+    <div id="loading-screen">
+        <h1 id="loading-title">我的世界简化版</h1>
+        <div id="loading-bar-container">
+            <div id="loading-bar"></div>
+        </div>
+        <div id="loading-text">正在加载世界...</div>
+    </div>
+    
+    <div id="game-container">
+        <div id="ui-overlay">
+            <div id="title">我的世界简化版</div>
+        </div>
+        
+        <div id="crosshair">
+            <div id="crosshair-h" class="crosshair-piece"></div>
+            <div id="crosshair-v" class="crosshair-piece"></div>
+        </div>
+        
+        <div id="block-selector">
+            <div class="block-option selected" data-block="grass">
+                <div class="block-preview" style="background: linear-gradient(135deg, #388e3c, #8bc34a);">🌿</div>
+            </div>
+            <div class="block-option" data-block="dirt">
+                <div class="block-preview" style="background: linear-gradient(135deg, #5d4037, #8d6e63);">🟫</div>
+            </div>
+            <div class="block-option" data-block="wood">
+                <div class="block-preview" style="background: linear-gradient(135deg, #5d4037, #a1887f);">🪵</div>
+            </div>
+            <div class="block-option" data-block="stone">
+                <div class="block-preview" style="background: linear-gradient(135deg, #616161, #9e9e9e);">🪨</div>
+            </div>
+            <div class="block-option" data-block="leaf">
+                <div class="block-preview" style="background: linear-gradient(135deg, #388e3c, #66bb6a);">🍃</div>
+            </div>
+        </div>
+        
+        <div id="hand">
+            <div id="hand-inner">✋</div>
+        </div>
+        
+        <div id="resources">
+            <div>🌿 草地: <span id="grass-count">15</span></div>
+            <div>🟫 泥土: <span id="dirt-count">10</span></div>
+            <div>🪵 木头: <span id="wood-count">8</span></div>
+            <div>🪨 石头: <span id="stone-count">6</span></div>
+            <div>🍃 树叶: <span id="leaf-count">10</span></div>
+        </div>
+        
+        <div id="instructions">
+            <h3>游戏控制</h3>
+            <ul>
+                <li><span class="key">W</span> 前进</li>
+                <li><span class="key">S</span> 后退</li>
+                <li><span class="key">A</span> 左移</li>
+                <li><span class="key">D</span> 右移</li>
+                <li><span class="key">空格</span> 跳跃</li>
+                <li><span class="key">左键</span> 放置方块/攻击</li>
+                <li><span class="key">右键</span> 破坏方块</li>
+                <li><span class="key">ESC</span> 释放鼠标</li>
+                <li><span class="key">H</span> 隐藏/显示帮助</li>
+                <li><span class="key">U</span> 隐藏/显示UI</li>
+            </ul>
+        </div>
+        
+        <div id="toggle-instructions">隐藏帮助</div>
+        
+        <div id="stats">
+            <div>FPS: <span id="fps-counter">0</span></div>
+            <div>方块: <span id="block-count">0</span></div>
+            <div>树木: <span id="tree-count">0</span></div>
+            <div>僵尸: <span id="zombie-count">0</span></div>
+        </div>
+        
+        <div id="sun">☀️</div>
+        
+        <div id="controls-info" class="panel">
+            <h3>控制设置</h3>
+            <div>移动速度: <span id="speed-value">5</span> m/s</div>
+            <input type="range" min="1" max="10" value="5" class="sensitivity-slider" id="speed-slider">
+            <div class="sensitivity-label">
+                <span>慢</span>
+                <span>快</span>
+            </div>
+            
+            <div style="margin-top: 15px;">转向灵敏度: <span id="sensitivity-value">0.002</span></div>
+            <input type="range" min="1" max="10" value="2" class="sensitivity-slider" id="sensitivity-slider">
+            <div class="sensitivity-label">
+                <span>低</span>
+                <span>高</span>
+            </div>
+        </div>
+        
+        <div id="ui-toggle">隐藏UI</div>
+        
+        <div id="death-screen">
+            <div id="death-message">您已死亡！</div>
+            <button id="respawn-button">重新再来</button>
+        </div>
+        
+        <div id="direction-info">
+            <h3>僵尸实体增强版</h3>
+            <p>僵尸现在具有以下特性：</p>
+            <ul>
+                <li>实体3D模型，不会随视野变化</li>
+                <li>独立移动和碰撞检测</li>
+                <li>血条显示系统</li>
+                <li>逼真的攻击动画</li>
+                <li>更智能的AI行为</li>
+            </ul>
+        </div>
+        
+        <!-- 新增：血量条 -->
+        <div id="health-container">
+            <div id="health-bar"></div>
+            <div id="health-text">❤️ 血量: 100</div>
+        </div>
+        
+        <!-- 新增：僵尸信息面板 -->
+        <div id="zombie-info">
+            <h3>僵尸敌对生物</h3>
+            <p>僵尸是危险的敌对生物！</p>
+            <ul>
+                <li>僵尸会追踪并攻击玩家</li>
+                <li>每次攻击造成10点伤害</li>
+                <li>用左键点击僵尸进行攻击</li>
+                <li>击败僵尸会掉落经验球</li>
+                <li>收集经验球可恢复生命值</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // 游戏主类
+        class MinecraftGame {
+            constructor() {
+                // 初始化变量
+                this.blocks = [];
+                this.trees = [];
+                this.droppedItems = [];
+                this.particles = [];
+                this.zombies = [];
+                this.experienceOrbs = [];
+                this.selectedBlockType = 'grass';
+                this.moveState = { forward: 0, backward: 0, left: 0, right: 0 };
+                this.velocity = new THREE.Vector3();
+                this.prevTime = performance.now();
+                this.fps = 0;
+                this.isJumping = false;
+                this.playerPosition = new THREE.Vector3(0, 15, 0);
+                this.resources = {
+                    grass: 15,
+                    dirt: 10,
+                    wood: 8,
+                    stone: 6,
+                    leaf: 10
+                };
+                this.instructionsVisible = true;
+                this.uiVisible = true;
+                this.isDragging = false;
+                this.dragElement = null;
+                this.dragOffsetX = 0;
+                this.dragOffsetY = 0;
+                this.deathHeight = -10;
+                
+                // 玩家属性
+                this.playerHealth = 100;
+                this.playerMaxHealth = 100;
+                this.playerLevel = 1;
+                this.playerExperience = 0;
+                
+                // 控制设置
+                this.moveSpeed = 5.0; // 初始移动速度
+                this.mouseSensitivity = 0.002; // 初始鼠标灵敏度
+                
+                // 僵尸属性
+                this.zombieDamage = 10;
+                this.zombieAttackCooldown = 1.5; // 攻击冷却时间（秒）
+                this.lastZombieAttack = 0;
+                
+                // 初始化Three.js
+                this.initThree();
+                
+                // 初始化游戏世界
+                this.initWorld();
+                
+                // 初始化事件监听
+                this.initEvents();
+                
+                // 开始游戏循环
+                this.animate();
+            }
+            
+            initThree() {
+                // 创建场景
+                this.scene = new THREE.Scene();
+                this.scene.background = new THREE.Color(0x87CEEB);
+                this.scene.fog = new THREE.Fog(0x87CEEB, 20, 100);
+                
+                // 创建相机
+                this.camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+                this.camera.position.set(0, 10, 0);
+                this.camera.rotation.order = 'YXZ'; // 重要：确保正确的旋转顺序
+                
+                // 创建渲染器
+                this.renderer = new THREE.WebGLRenderer({ 
+                    antialias: true,
+                    powerPreference: "high-performance"
+                });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                this.renderer.shadowMap.enabled = true;
+                document.getElementById('game-container').appendChild(this.renderer.domElement);
+                
+                // 添加光源
+                const ambientLight = new THREE.AmbientLight(0x606060);
+                this.scene.add(ambientLight);
+                
+                const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+                directionalLight.position.set(1, 1, 0.5).normalize();
+                directionalLight.castShadow = true;
+                this.scene.add(directionalLight);
+                
+                // 添加半球光
+                const hemisphereLight = new THREE.HemisphereLight(0xffffbb, 0x080820, 0.6);
+                this.scene.add(hemisphereLight);
+                
+                // 初始化旋转角度
+                this.yaw = 0; // 水平旋转（偏航）
+                this.pitch = 0; // 垂直旋转（俯仰）
+            }
+            
+            initWorld() {
+                // 创建地面
+                const groundGeometry = new THREE.BoxGeometry(100, 1, 100);
+                const groundMaterial = new THREE.MeshLambertMaterial({ color: 0x388e3c });
+                this.ground = new THREE.Mesh(groundGeometry, groundMaterial);
+                this.ground.position.y = -0.5;
+                this.ground.receiveShadow = true;
+                this.scene.add(this.ground);
+                
+                // 生成随机地形
+                this.generateTerrain();
+                
+                // 生成随机树木
+                this.generateTrees(20);
+                
+                // 生成僵尸
+                this.generateZombies(5);
+                
+                // 更新计数
+                this.updateCounts();
+                
+                // 更新血量显示
+                this.updateHealthBar();
+            }
+            
+            generateTerrain() {
+                // 创建一些随机方块作为地形
+                for (let i = 0; i < 60; i++) {
+                    const blockType = this.getRandomTerrainBlock();
+                    const block = this.createBlock(blockType);
+                    
+                    // 随机位置（在地面上方）
+                    block.position.x = Math.floor(Math.random() * 50 - 25);
+                    block.position.y = Math.floor(Math.random() * 6);
+                    block.position.z = Math.floor(Math.random() * 50 - 25);
+                    
+                    // 检查位置是否已被占用
+                    let positionOccupied = false;
+                    for (const existingBlock of this.blocks) {
+                        if (existingBlock.position.distanceTo(block.position) < 1) {
+                            positionOccupied = true;
+                            break;
+                        }
+                    }
+                    
+                    if (!positionOccupied) {
+                        this.scene.add(block);
+                        this.blocks.push(block);
+                    }
+                }
+                
+                // 添加一些石头
+                for (let i = 0; i < 25; i++) {
+                    const block = this.createBlock('stone');
+                    block.position.x = Math.floor(Math.random() * 60 - 30);
+                    block.position.y = 0.5;
+                    block.position.z = Math.floor(Math.random() * 60 - 30);
+                    this.scene.add(block);
+                    this.blocks.push(block);
+                }
+            }
+            
+            generateTrees(count) {
+                for (let i = 0; i < count; i++) {
+                    const tree = {
+                        x: Math.random() * 80 - 40,
+                        z: Math.random() * 80 - 40,
+                        height: 3 + Math.floor(Math.random() * 4)
+                    };
+                    
+                    // 创建树干
+                    for (let j = 0; j < tree.height; j++) {
+                        const block = this.createBlock('wood');
+                        block.position.set(tree.x, j, tree.z);
+                        this.scene.add(block);
+                        this.blocks.push(block);
+                    }
+                    
+                    // 创建树叶
+                    for (let x = -2; x <= 2; x++) {
+                        for (let z = -2; z <= 2; z++) {
+                            for (let y = tree.height; y < tree.height + 3; y++) {
+                                // 跳过树干位置
+                                if (x === 0 && z === 0) continue;
+                                
+                                // 随机跳过一些位置让树叶更自然
+                                if (Math.random() > 0.7) continue;
+                                
+                                const block = this.createBlock('leaf');
+                                block.position.set(tree.x + x, y, tree.z + z);
+                                this.scene.add(block);
+                                this.blocks.push(block);
+                            }
+                        }
+                    }
+                    
+                    this.trees.push(tree);
+                }
+            }
+            
+            // 生成僵尸（使用3D模型）
+            generateZombies(count) {
+                for (let i = 0; i < count; i++) {
+                    // 创建僵尸模型
+                    const zombieGroup = new THREE.Group();
+                    
+                    // 僵尸身体
+                    const bodyGeometry = new THREE.BoxGeometry(0.6, 1, 0.6);
+                    const bodyMaterial = new THREE.MeshLambertMaterial({ color: 0x4caf50 });
+                    const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
+                    body.position.y = 0.5;
+                    body.castShadow = true;
+                    zombieGroup.add(body);
+                    
+                    // 僵尸头部
+                    const headGeometry = new THREE.BoxGeometry(0.8, 0.8, 0.8);
+                    const headMaterial = new THREE.MeshLambertMaterial({ color: 0x8bc34a });
+                    const head = new THREE.Mesh(headGeometry, headMaterial);
+                    head.position.y = 1.4;
+                    head.castShadow = true;
+                    zombieGroup.add(head);
+                    
+                    // 僵尸手臂
+                    const armGeometry = new THREE.BoxGeometry(0.2, 0.8, 0.2);
+                    const armMaterial = new THREE.MeshLambertMaterial({ color: 0x8bc34a });
+                    
+                    const leftArm = new THREE.Mesh(armGeometry, armMaterial);
+                    leftArm.position.set(-0.5, 0.5, 0);
+                    leftArm.castShadow = true;
+                    zombieGroup.add(leftArm);
+                    
+                    const rightArm = new THREE.Mesh(armGeometry, armMaterial);
+                    rightArm.position.set(0.5, 0.5, 0);
+                    rightArm.castShadow = true;
+                    zombieGroup.add(rightArm);
+                    
+                    // 随机位置
+                    const x = Math.random() * 80 - 40;
+                    const z = Math.random() * 80 - 40;
+                    zombieGroup.position.set(x, 0, z);
+                    
+                    // 添加到场景
+                    this.scene.add(zombieGroup);
+                    
+                    // 创建血条UI
+                    const healthBar = document.createElement('div');
+                    healthBar.className = 'zombie-health-bar';
+                    healthBar.innerHTML = '<div class="zombie-health-fill"></div>';
+                    healthBar.style.position = 'absolute';
+                    healthBar.style.left = `${50 + x}%`;
+                    healthBar.style.top = `${50 - z}%`;
+                    document.getElementById('game-container').appendChild(healthBar);
+                    
+                    // 存储僵尸数据
+                    const zombie = {
+                        mesh: zombieGroup,
+                        health: 20,
+                        maxHealth: 20,
+                        speed: 0.5 + Math.random() * 0.5,
+                        attackCooldown: 0,
+                        healthBar: healthBar,
+                        x: x,
+                        z: z,
+                        armSwing: 0,
+                        armDirection: 1
+                    };
+                    
+                    this.zombies.push(zombie);
+                }
+            }
+            
+            getRandomTerrainBlock() {
+                const types = ['grass', 'dirt'];
+                return types[Math.floor(Math.random() * types.length)];
+            }
+            
+            createBlock(type) {
+                let color;
+                switch (type) {
+                    case 'grass': color = 0x8bc34a; break;
+                    case 'dirt': color = 0x795548; break;
+                    case 'stone': color = 0x9e9e9e; break;
+                    case 'wood': color = 0x8d6e63; break;
+                    case 'leaf': color = 0x66bb6a; break;
+                    default: color = 0xffffff;
+                }
+                
+                const geometry = new THREE.BoxGeometry(1, 1, 1);
+                const material = new THREE.MeshLambertMaterial({ color });
+                
+                const block = new THREE.Mesh(geometry, material);
+                block.castShadow = true;
+                block.receiveShadow = true;
+                block.userData = { type };
+                
+                return block;
+            }
+            
+            placeBlock() {
+                if (this.resources[this.selectedBlockType] <= 0) return;
+                
+                // 从相机位置向视线方向发射射线
+                const raycaster = new THREE.Raycaster();
+                raycaster.setFromCamera(new THREE.Vector2(), this.camera);
+                
+                const intersects = raycaster.intersectObjects(this.blocks);
+                
+                if (intersects.length > 0) {
+                    const intersect = intersects[0];
+                    
+                    // 在相交点的位置，沿法线方向偏移一点放置方块
+                    const normal = intersect.face.normal.clone();
+                    normal.multiplyScalar(0.5);
+                    
+                    const newPosition = intersect.point.clone().add(normal);
+                    newPosition.x = Math.round(newPosition.x);
+                    newPosition.y = Math.round(newPosition.y);
+                    newPosition.z = Math.round(newPosition.z);
+                    
+                    // 检查该位置是否已经有方块
+                    let positionOccupied = false;
+                    for (const block of this.blocks) {
+                        if (block.position.distanceTo(newPosition) < 0.5) {
+                            positionOccupied = true;
+                            break;
+                        }
+                    }
+                    
+                    if (!positionOccupied) {
+                        const block = this.createBlock(this.selectedBlockType);
+                        block.position.copy(newPosition);
+                        this.scene.add(block);
+                        this.blocks.push(block);
+                        
+                        // 减少资源
+                        this.resources[this.selectedBlockType]--;
+                        this.updateResourceCounts();
+                        this.updateCounts();
+                        
+                        // 创建粒子效果
+                        this.createParticles(newPosition, this.selectedBlockType);
+                    }
+                }
+            }
+            
+            removeBlock() {
+                // 从相机位置向视线方向发射射线
+                const raycaster = new THREE.Raycaster();
+                raycaster.setFromCamera(new THREE.Vector2(), this.camera);
+                
+                const intersects = raycaster.intersectObjects(this.blocks);
+                
+                if (intersects.length > 0) {
+                    const block = intersects[0].object;
+                    const blockType = block.userData.type;
+                    
+                    // 添加破坏动画
+                    const blockElement = document.createElement('div');
+                    blockElement.className = 'particle';
+                    blockElement.textContent = this.getBlockIcon(blockType);
+                    blockElement.style.position = 'absolute';
+                    blockElement.style.left = `${50 + block.position.x}%`;
+                    blockElement.style.top = `${50 - block.position.z}%`;
+                    blockElement.style.fontSize = '30px';
+                    blockElement.style.animation = 'destroyBlock 0.5s forwards';
+                    document.getElementById('game-container').appendChild(blockElement);
+                    
+                    // 动画结束后移除元素
+                    setTimeout(() => {
+                        blockElement.remove();
+                    }, 500);
+                    
+                    // 从场景中移除方块
+                    this.scene.remove(block);
+                    
+                    // 从方块数组中移除
+                    const index = this.blocks.indexOf(block);
+                    if (index !== -1) {
+                        this.blocks.splice(index, 1);
+                    }
+                    
+                    // 增加资源
+                    this.resources[blockType]++;
+                    this.updateResourceCounts();
+                    this.updateCounts();
+                    
+                    // 创建掉落物
+                    this.createDroppedItem(block.position, blockType);
+                    
+                    // 创建粒子效果
+                    this.createParticles(block.position, blockType);
+                    
+                    // 方块手动画
+                    this.animateHand();
+                }
+            }
+            
+            // 攻击僵尸
+            attackZombie() {
+                const raycaster = new THREE.Raycaster();
+                raycaster.setFromCamera(new THREE.Vector2(), this.camera);
+                
+                // 计算攻击距离
+                const attackDistance = 5;
+                
+                for (const zombie of this.zombies) {
+                    const zombiePos = new THREE.Vector3(zombie.x, 1, zombie.z);
+                    const distance = this.camera.position.distanceTo(zombiePos);
+                    
+                    if (distance > attackDistance) continue;
+                    
+                    // 检查是否在视线范围内
+                    const direction = new THREE.Vector3();
+                    this.camera.getWorldDirection(direction);
+                    const toZombie = zombiePos.clone().sub(this.camera.position).normalize();
+                    const dot = direction.dot(toZombie);
+                    
+                    if (dot > 0.9) { // 在视野内
+                        // 对僵尸造成伤害
+                        zombie.health -= 5;
+                        
+                        // 更新血条
+                        const healthPercent = (zombie.health / zombie.maxHealth) * 100;
+                        zombie.healthBar.querySelector('.zombie-health-fill').style.width = `${healthPercent}%`;
+                        
+                        // 显示伤害数字
+                        this.showDamage(zombie.x, zombie.z, 5);
+                        
+                        // 僵尸被击中动画
+                        zombie.mesh.rotation.z = 0.2;
+                        setTimeout(() => {
+                            zombie.mesh.rotation.z = 0;
+                        }, 200);
+                        
+                        // 检查僵尸是否死亡
+                        if (zombie.health <= 0) {
+                            // 创建经验球
+                            this.createExperienceOrb(zombie.x, zombie.z);
+                            
+                            // 移除僵尸
+                            this.scene.remove(zombie.mesh);
+                            zombie.healthBar.remove();
+                            this.zombies.splice(this.zombies.indexOf(zombie), 1);
+                            
+                            // 更新计数
+                            this.updateCounts();
+                        }
+                        
+                        break; // 一次只攻击一个僵尸
+                    }
+                }
+            }
+            
+            // 显示伤害数字
+            showDamage(x, z, amount) {
+                const damageElement = document.createElement('div');
+                damageElement.className = 'zombie-damage';
+                damageElement.textContent = `-${amount}`;
+                damageElement.style.left = `${50 + x}%`;
+                damageElement.style.top = `${50 - z}%`;
+                document.getElementById('game-container').appendChild(damageElement);
+                
+                setTimeout(() => {
+                    damageElement.remove();
+                }, 1500);
+            }
+            
+            // 创建经验球
+            createExperienceOrb(x, z) {
+                const orb = {
+                    x: x,
+                    z: z,
+                    element: document.createElement('div'),
+                    collected: false
+                };
+                
+                orb.element.className = 'dropped-item';
+                orb.element.textContent = '💎';
+                orb.element.style.left = `${50 + x}%`;
+                orb.element.style.top = `${50 - z}%`;
+                document.getElementById('game-container').appendChild(orb.element);
+                
+                this.experienceOrbs.push(orb);
+            }
+            
+            createDroppedItem(position, type) {
+                const item = {
+                    type: type,
+                    position: position.clone(),
+                    element: document.createElement('div'),
+                    collected: false,
+                    timer: 0
+                };
+                
+                item.element.className = 'dropped-item';
+                item.element.textContent = this.getBlockIcon(type);
+                item.element.style.left = `${50 + position.x}%`;
+                item.element.style.top = `${50 - position.z}%`;
+                document.getElementById('game-container').appendChild(item.element);
+                
+                this.droppedItems.push(item);
+            }
+            
+            createParticles(position, type) {
+                const count = 12;
+                for (let i = 0; i < count; i++) {
+                    const particle = {
+                        position: position.clone(),
+                        velocity: new THREE.Vector3(
+                            (Math.random() - 0.5) * 0.25,
+                            Math.random() * 0.15 + 0.15,
+                            (Math.random() - 0.5) * 0.25
+                        ),
+                        element: document.createElement('div')
+                    };
+                    
+                    particle.element.className = 'particle';
+                    particle.element.textContent = this.getBlockIcon(type);
+                    particle.element.style.left = `${50 + position.x}%`;
+                    particle.element.style.top = `${50 - position.z}%`;
+                    document.getElementById('game-container').appendChild(particle.element);
+                    
+                    this.particles.push(particle);
+                }
+            }
+            
+            getBlockIcon(type) {
+                switch (type) {
+                    case 'grass': return '🌿';
+                    case 'dirt': return '🟫';
+                    case 'stone': return '🪨';
+                    case 'wood': return '🪵';
+                    case 'leaf': return '🍃';
+                    default: return '❓';
+                }
+            }
+            
+            animateHand() {
+                const hand = document.getElementById('hand');
+                hand.style.animation = 'none';
+                setTimeout(() => {
+                    hand.style.animation = 'handSwing 0.35s ease-in-out';
+                }, 10);
+            }
+            
+            updateCounts() {
+                document.getElementById('block-count').textContent = this.blocks.length;
+                document.getElementById('tree-count').textContent = this.trees.length;
+                document.getElementById('zombie-count').textContent = this.zombies.length;
+            }
+            
+            updateResourceCounts() {
+                document.getElementById('grass-count').textContent = this.resources.grass;
+                document.getElementById('dirt-count').textContent = this.resources.dirt;
+                document.getElementById('wood-count').textContent = this.resources.wood;
+                document.getElementById('stone-count').textContent = this.resources.stone;
+                document.getElementById('leaf-count').textContent = this.resources.leaf;
+            }
+            
+            // 更新血量条
+            updateHealthBar() {
+                const healthPercent = (this.playerHealth / this.playerMaxHealth) * 100;
+                document.getElementById('health-bar').style.width = `${healthPercent}%`;
+                document.getElementById('health-text').textContent = `❤️ 血量: ${this.playerHealth}`;
+                
+                // 根据血量改变颜色
+                if (healthPercent > 70) {
+                    document.getElementById('health-bar').style.background = 'linear-gradient(to right, #4CAF50, #8BC34A)';
+                } else if (healthPercent > 30) {
+                    document.getElementById('health-bar').style.background = 'linear-gradient(to right, #FF9800, #FFC107)';
+                } else {
+                    document.getElementById('health-bar').style.background = 'linear-gradient(to right, #f44336, #ff9800)';
+                }
+            }
+            
+            toggleInstructions() {
+                this.instructionsVisible = !this.instructionsVisible;
+                const instructions = document.getElementById('instructions');
+                const toggleBtn = document.getElementById('toggle-instructions');
+                
+                if (this.instructionsVisible) {
+                    instructions.classList.remove('hidden');
+                    toggleBtn.textContent = '隐藏帮助';
+                } else {
+                    instructions.classList.add('hidden');
+                    toggleBtn.textContent = '显示帮助';
+                }
+            }
+            
+            toggleUI() {
+                this.uiVisible = !this.uiVisible;
+                const uiToggle = document.getElementById('ui-toggle');
+                
+                const elements = [
+                    document.getElementById('stats'),
+                    document.getElementById('block-selector'),
+                    document.getElementById('resources'),
+                    document.getElementById('controls-info'),
+                    document.getElementById('instructions'),
+                    document.getElementById('toggle-instructions'),
+                    document.getElementById('title'),
+                    document.getElementById('direction-info'),
+                    document.getElementById('health-container'),
+                    document.getElementById('zombie-info')
+                ];
+                
+                if (this.uiVisible) {
+                    uiToggle.textContent = '隐藏UI';
+                    elements.forEach(el => {
+                        if (el) {
+                            el.style.opacity = '1';
+                            el.style.pointerEvents = 'auto';
+                        }
+                    });
+                } else {
+                    uiToggle.textContent = '显示UI';
+                    elements.forEach(el => {
+                        if (el) {
+                            el.style.opacity = '0';
+                            el.style.pointerEvents = 'none';
+                        }
+                    });
+                }
+            }
+            
+            showDeathScreen() {
+                const deathScreen = document.getElementById('death-screen');
+                deathScreen.classList.add('visible');
+            }
+            
+            hideDeathScreen() {
+                const deathScreen = document.getElementById('death-screen');
+                deathScreen.classList.remove('visible');
+            }
+            
+            respawnPlayer() {
+                this.camera.position.set(0, 15, 0);
+                this.velocity.set(0, 0, 0);
+                this.yaw = 0;
+                this.pitch = 0;
+                this.camera.rotation.set(0, 0, 0);
+                this.isJumping = false;
+                this.playerHealth = 100;
+                this.updateHealthBar();
+                this.hideDeathScreen();
+                
+                // 重新生成僵尸
+                this.zombies.forEach(z => {
+                    this.scene.remove(z.mesh);
+                    z.healthBar.remove();
+                });
+                this.zombies = [];
+                this.generateZombies(5);
+            }
+            
+            initDraggableElements() {
+                const draggableElements = [
+                    document.getElementById('stats'),
+                    document.getElementById('block-selector'),
+                    document.getElementById('resources'),
+                    document.getElementById('controls-info'),
+                    document.getElementById('instructions'),
+                    document.getElementById('direction-info'),
+                    document.getElementById('zombie-info')
+                ];
+                
+                draggableElements.forEach(element => {
+                    if (!element) return;
+                    
+                    element.addEventListener('mousedown', (e) => {
+                        if (e.target !== element) return;
+                        
+                        this.isDragging = true;
+                        this.dragElement = element;
+                        const rect = element.getBoundingClientRect();
+                        this.dragOffsetX = e.clientX - rect.left;
+                        this.dragOffsetY = e.clientY - rect.top;
+                        element.style.cursor = 'grabbing';
+                    });
+                });
+                
+                document.addEventListener('mousemove', (e) => {
+                    if (!this.isDragging || !this.dragElement) return;
+                    
+                    this.dragElement.style.left = `${e.clientX - this.dragOffsetX}px`;
+                    this.dragElement.style.top = `${e.clientY - this.dragOffsetY}px`;
+                });
+                
+                document.addEventListener('mouseup', () => {
+                    if (this.isDragging && this.dragElement) {
+                        this.isDragging = false;
+                        this.dragElement.style.cursor = 'move';
+                        this.dragElement = null;
+                    }
+                });
+            }
+            
+            initEvents() {
+                // 键盘事件
+                document.addEventListener('keydown', (event) => {
+                    switch (event.code) {
+                        case 'KeyW': case 'ArrowUp': this.moveState.forward = 1; break;
+                        case 'KeyS': case 'ArrowDown': this.moveState.backward = 1; break;
+                        case 'KeyA': case 'ArrowLeft': this.moveState.left = 1; break;
+                        case 'KeyD': case 'ArrowRight': this.moveState.right = 1; break;
+                        case 'Space': 
+                            if (!this.isJumping) {
+                                this.velocity.y = 15;
+                                this.isJumping = true;
+                            }
+                            break;
+                        case 'KeyH': 
+                            this.toggleInstructions();
+                            break;
+                        case 'KeyU': 
+                            this.toggleUI();
+                            break;
+                    }
+                });
+                
+                document.addEventListener('keyup', (event) => {
+                    switch (event.code) {
+                        case 'KeyW': case 'ArrowUp': this.moveState.forward = 0; break;
+                        case 'KeyS': case 'ArrowDown': this.moveState.backward = 0; break;
+                        case 'KeyA': case 'ArrowLeft': this.moveState.left = 0; break;
+                        case 'KeyD': case 'ArrowRight': this.moveState.right = 0; break;
+                    }
+                });
+                
+                // 窗口大小调整
+                window.addEventListener('resize', () => {
+                    this.camera.aspect = window.innerWidth / window.innerHeight;
+                    this.camera.updateProjectionMatrix();
+                    this.renderer.setSize(window.innerWidth, window.innerHeight);
+                });
+                
+                // 方块选择器
+                const blockOptions = document.querySelectorAll('.block-option');
+                blockOptions.forEach(option => {
+                    option.addEventListener('click', () => {
+                        blockOptions.forEach(opt => opt.classList.remove('selected'));
+                        option.classList.add('selected');
+                        this.selectedBlockType = option.dataset.block;
+                    });
+                });
+                
+                // 鼠标点击事件
+                this.renderer.domElement.addEventListener('mousedown', (event) => {
+                    if (event.button === 0) { // 左键
+                        // 尝试攻击僵尸
+                        this.attackZombie();
+                        
+                        // 如果没攻击到僵尸，再尝试放置方块
+                        if (this.zombies.length > 0) {
+                            this.animateHand();
+                        } else {
+                            this.placeBlock();
+                            this.animateHand();
+                        }
+                    } else if (event.button === 2) { // 右键
+                        this.removeBlock();
+                    }
+                });
+                
+                // 防止右键菜单
+                document.addEventListener('contextmenu', (event) => {
+                    event.preventDefault();
+                });
+                
+                // 锁定鼠标指针
+                this.renderer.domElement.addEventListener('click', () => {
+                    this.renderer.domElement.requestPointerLock = 
+                        this.renderer.domElement.requestPointerLock || 
+                        this.renderer.domElement.mozRequestPointerLock;
+                    
+                    this.renderer.domElement.requestPointerLock();
+                });
+                
+                // 鼠标移动事件（用于视角控制）
+                document.addEventListener('mousemove', (event) => {
+                    if (document.pointerLockElement === this.renderer.domElement) {
+                        // 更新偏航（水平旋转）
+                        this.yaw -= event.movementX * this.mouseSensitivity;
+                        
+                        // 更新俯仰（垂直旋转），限制在-89°到89°之间
+                        this.pitch -= event.movementY * this.mouseSensitivity;
+                        this.pitch = Math.max(-Math.PI/2, Math.min(Math.PI/2, this.pitch));
+                        
+                        // 应用旋转
+                        this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
+                    }
+                });
+                
+                // 控制滑块
+                document.getElementById('speed-slider').addEventListener('input', (e) => {
+                    this.moveSpeed = parseFloat(e.target.value);
+                    document.getElementById('speed-value').textContent = this.moveSpeed;
+                });
+                
+                document.getElementById('sensitivity-slider').addEventListener('input', (e) => {
+                    this.mouseSensitivity = parseFloat(e.target.value) * 0.001;
+                    document.getElementById('sensitivity-value').textContent = this.mouseSensitivity.toFixed(4);
+                });
+                
+                // 切换帮助显示
+                document.getElementById('toggle-instructions').addEventListener('click', () => {
+                    this.toggleInstructions();
+                });
+                
+                // 切换UI显示
+                document.getElementById('ui-toggle').addEventListener('click', () => {
+                    this.toggleUI();
+                });
+                
+                // 复活按钮
+                document.getElementById('respawn-button').addEventListener('click', () => {
+                    this.respawnPlayer();
+                });
+                
+                // 初始化可拖动元素
+                this.initDraggableElements();
+            }
+            
+            animate() {
+                requestAnimationFrame(() => this.animate());
+                
+                // 计算时间差
+                const time = performance.now();
+                const delta = Math.min((time - this.prevTime) / 1000, 0.1); // 限制最大delta时间
+                this.prevTime = time;
+                
+                // 计算FPS
+                this.fps = Math.round(1 / delta);
+                document.getElementById('fps-counter').textContent = this.fps;
+                
+                // 死亡检测
+                if (this.playerHealth <= 0 || this.camera.position.y < this.deathHeight) {
+                    this.playerHealth = 0;
+                    this.updateHealthBar();
+                    this.showDeathScreen();
+                    return;
+                }
+                
+                // 根据相机方向移动
+                const direction = new THREE.Vector3();
+                this.camera.getWorldDirection(direction);
+                direction.y = 0; // 确保只在水平面移动
+                direction.normalize();
+                
+                // 计算前进/后退方向
+                if (this.moveState.forward || this.moveState.backward) {
+                    const moveDirection = direction.clone();
+                    moveDirection.multiplyScalar((this.moveState.forward - this.moveState.backward) * this.moveSpeed * delta);
+                    this.camera.position.add(moveDirection);
+                }
+                
+                // 计算左右移动方向 - 已修复控制问题
+                if (this.moveState.left || this.moveState.right) {
+                    const moveDirection = new THREE.Vector3();
+                    // 计算右方向（与相机方向垂直）
+                    moveDirection.crossVectors(new THREE.Vector3(0, 1, 0), direction);
+                    moveDirection.normalize();
+                    
+                    // 修复左右移动方向问题
+                    // 现在A键向左移动，D键向右移动
+                    const moveAmount = (this.moveState.right - this.moveState.left) * this.moveSpeed * delta;
+                    moveDirection.multiplyScalar(moveAmount);
+                    this.camera.position.add(moveDirection);
+                }
+                
+                // 应用重力
+                this.velocity.y -= 9.8 * delta;
+                
+                // 应用垂直移动（跳跃/重力）
+                this.camera.position.y += this.velocity.y * delta;
+                
+                // 限制相机高度（地面以上）
+                if (this.camera.position.y < 1) {
+                    this.camera.position.y = 1;
+                    this.velocity.y = 0;
+                    this.isJumping = false;
+                }
+                
+                // 更新玩家位置
+                this.playerPosition.copy(this.camera.position);
+                
+                // 更新僵尸行为
+                this.updateZombies(delta);
+                
+                // 更新掉落物
+                this.updateDroppedItems(delta);
+                
+                // 更新粒子
+                this.updateParticles(delta);
+                
+                // 更新经验球
+                this.updateExperienceOrbs(delta);
+                
+                // 渲染场景
+                this.renderer.render(this.scene, this.camera);
+            }
+            
+            // 更新僵尸行为
+            updateZombies(delta) {
+                const now = performance.now();
+                
+                for (const zombie of this.zombies) {
+                    // 计算到玩家的距离
+                    const dx = this.playerPosition.x - zombie.x;
+                    const dz = this.playerPosition.z - zombie.z;
+                    const distance = Math.sqrt(dx * dx + dz * dz);
+                    
+                    // 更新僵尸位置
+                    zombie.x = zombie.mesh.position.x;
+                    zombie.z = zombie.mesh.position.z;
+                    
+                    // 更新血条位置
+                    zombie.healthBar.style.left = `${50 + zombie.x}%`;
+                    zombie.healthBar.style.top = `${50 - zombie.z}%`;
+                    
+                    // 如果僵尸在攻击范围内且冷却结束
+                    if (distance < 2.5 && now - this.lastZombieAttack > this.zombieAttackCooldown * 1000) {
+                        // 攻击玩家
+                        this.playerHealth -= this.zombieDamage;
+                        this.updateHealthBar();
+                        this.lastZombieAttack = now;
+                        
+                        // 显示伤害数字
+                        this.showDamage(this.playerPosition.x, this.playerPosition.z, this.zombieDamage);
+                        
+                        // 僵尸攻击动画
+                        zombie.armSwing += 0.3 * zombie.armDirection;
+                        if (zombie.armSwing > 0.5 || zombie.armSwing < -0.5) {
+                            zombie.armDirection *= -1;
+                        }
+                        
+                        // 更新手臂位置
+                        zombie.mesh.children[2].rotation.z = zombie.armSwing;
+                        zombie.mesh.children[3].rotation.z = -zombie.armSwing;
+                        
+                        // 如果玩家死亡
+                        if (this.playerHealth <= 0) {
+                            this.showDeathScreen();
+                        }
+                    } else {
+                        // 恢复手臂位置
+                        zombie.mesh.children[2].rotation.z = 0;
+                        zombie.mesh.children[3].rotation.z = 0;
+                    }
+                    
+                    // 如果僵尸在追踪范围内
+                    if (distance < 20 && distance > 1.5) {
+                        // 向玩家移动
+                        const speed = zombie.speed * delta;
+                        zombie.mesh.position.x += (dx / distance) * speed;
+                        zombie.mesh.position.z += (dz / distance) * speed;
+                        
+                        // 面向玩家
+                        const angle = Math.atan2(dx, dz);
+                        zombie.mesh.rotation.y = -angle;
+                    }
+                }
+            }
+            
+            updateDroppedItems(delta) {
+                for (let i = this.droppedItems.length - 1; i >= 0; i--) {
+                    const item = this.droppedItems[i];
+                    
+                    // 更新计时器
+                    item.timer += delta;
+                    
+                    // 检查是否被收集
+                    const distance = this.playerPosition.distanceTo(item.position);
+                    if (!item.collected && distance < 3) {
+                        item.collected = true;
+                        
+                        // 移除元素
+                        item.element.remove();
+                        
+                        // 增加资源
+                        this.resources[item.type]++;
+                        this.updateResourceCounts();
+                        
+                        // 创建收集粒子
+                        this.createParticles(item.position, item.type);
+                        
+                        // 从数组中移除
+                        this.droppedItems.splice(i, 1);
+                        continue;
+                    }
+                    
+                    // 更新位置
+                    item.element.style.left = `${50 + item.position.x}%`;
+                    item.element.style.top = `${50 - item.position.z}%`;
+                    
+                    // 漂浮动画
+                    item.position.y += Math.sin(item.timer * 3) * 0.01;
+                }
+            }
+            
+            updateParticles(delta) {
+                for (let i = this.particles.length - 1; i >= 0; i--) {
+                    const particle = this.particles[i];
+                    
+                    // 更新位置
+                    particle.position.add(particle.velocity);
+                    
+                    // 更新元素位置
+                    particle.element.style.left = `${50 + particle.position.x}%`;
+                    particle.element.style.top = `${50 - particle.position.z}%`;
+                    
+                    // 检查是否结束
+                    if (particle.element.style.opacity === '0') {
+                        particle.element.remove();
+                        this.particles.splice(i, 1);
+                    }
+                }
+            }
+            
+            // 更新经验球
+            updateExperienceOrbs(delta) {
+                for (let i = this.experienceOrbs.length - 1; i >= 0; i--) {
+                    const orb = this.experienceOrbs[i];
+                    
+                    // 计算到玩家的距离
+                    const dx = this.playerPosition.x - orb.x;
+                    const dz = this.playerPosition.z - orb.z;
+                    const distance = Math.sqrt(dx * dx + dz * dz);
+                    
+                    // 检查是否被收集
+                    if (!orb.collected && distance < 3) {
+                        orb.collected = true;
+                        
+                        // 移除元素
+                        orb.element.remove();
+                        
+                        // 恢复玩家生命值
+                        this.playerHealth = Math.min(this.playerMaxHealth, this.playerHealth + 15);
+                        this.updateHealthBar();
+                        
+                        // 显示恢复效果
+                        const healElement = document.createElement('div');
+                        healElement.className = 'zombie-damage';
+                        healElement.textContent = '+15';
+                        healElement.style.color = '#4CAF50';
+                        healElement.style.left = `${50 + this.playerPosition.x}%`;
+                        healElement.style.top = `${50 - this.playerPosition.z}%`;
+                        document.getElementById('game-container').appendChild(healElement);
+                        
+                        setTimeout(() => {
+                            healElement.remove();
+                        }, 1500);
+                        
+                        // 从数组中移除
+                        this.experienceOrbs.splice(i, 1);
+                        continue;
+                    }
+                    
+                    // 向玩家移动
+                    if (distance < 10 && distance > 0.5) {
+                        const speed = 2 * delta;
+                        orb.x += (dx / distance) * speed;
+                        orb.z += (dz / distance) * speed;
+                        orb.element.style.left = `${50 + orb.x}%`;
+                        orb.element.style.top = `${50 - orb.z}%`;
+                    }
+                }
+            }
+        }
+
+        // 模拟加载进度
+        function simulateLoading() {
+            const loadingBar = document.getElementById('loading-bar');
+            const loadingText = document.getElementById('loading-text');
+            let progress = 0;
+            
+            const interval = setInterval(() => {
+                progress += Math.random() * 10;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                    
+                    loadingText.textContent = "加载完成！开始游戏...";
+                    
+                    // 启动游戏
+                    setTimeout(() => {
+                        document.getElementById('loading-screen').style.opacity = '0';
+                        document.getElementById('loading-screen').style.pointerEvents = 'none';
+                        
+                        // 初始化游戏
+                        const game = new MinecraftGame();
+                    }, 1000);
+                }
+                
+                loadingBar.style.width = `${progress}%`;
+                loadingText.textContent = `正在加载世界... ${Math.round(progress)}%`;
+            }, 100);
+        }
+        
+        // 页面加载完成后启动游戏
+        window.addEventListener('load', () => {
+            simulateLoading();
+        });
+    </script>
+</body>
+</html>

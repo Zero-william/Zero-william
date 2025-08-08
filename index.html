@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft - 官方网站</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4CAF50',
+                        secondary: '#388E3C',
+                        dark: '#1B5E20',
+                        light: '#81C784',
+                        accent: '#FFEB3B',
+                        minecraft: {
+                            green: '#4CAF50',
+                            darkgreen: '#1B5E20',
+                            grass: '#8BC34A',
+                            dirt: '#9E7651',
+                            stone: '#9E9E9E',
+                            coal: '#212121',
+                            iron: '#90CAF9',
+                            gold: '#FFC107',
+                            diamond: '#4DD0E1',
+                            wood: '#8D6E63'
+                        }
+                    },
+                    fontFamily: {
+                        minecraft: ['Minecraft', 'sans-serif']
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            }
+            .bg-noise {
+                background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZmlsdGVyIGlkPSJhIiB4PSIwIiB5PSIwIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjc1IiBzdGl0Y2hUaWxlcz0ic3RpdGNoIi8+PGZlQ29sb3JNYXRyaXggdHlwZT0ic2F0dXJhdGUiIHZhbHVlcz0iMCIvPjwvZmlsdGVyPjxwYXRoIGZpbHRlcj0idXJsKCNhKSIgb3BhY2l0eT0iLjA1IiBkPSJNMCAwaDMwMHYzMDBIMHoiLz48L3N2Zz4=');
+            }
+            .hover-scale {
+                transition: transform 0.3s ease;
+            }
+            .hover-scale:hover {
+                transform: scale(1.05);
+            }
+            .block-texture {
+                background-size: 32px 32px;
+                background-repeat: repeat;
+            }
+            .grass-texture {
+                background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiI+PHBhdGggZD0iTTAgMGgzMnYyMEgweiIgZmlsbD0iIzhCQzM0QSIvPjxwYXRoIGQ9Ik0wIDIwaDMydjEySDB6IiBmaWxsPSIjOUU3NjUxIi8+PGNpcmNsZSBjeD0iMTYiIGN5PSIxMCIgcj0iMiIgZmlsbD0iIzQzQjM1RiIvPjxjaXJjbGUgY3g9IjYiIGN5PSI0IiByPSIyIiBmaWxsPSIjNDNCMzVGIi8+PGNpcmNsZSBjeD0iMjYiIGN5PSIxNCIgcj0iMiIgZmlsbD0iIzQzQjM1RiIvPjxjaXJjbGUgY3g9IjIwIiBjeT0iOCIgcj0iMiIgZmlsbD0iIzQzQjM1RiIvPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTYiIHI9IjIiIGZpbGw9IiM0M0IzNUYiLz48L3N2Zz4=');
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 font-sans overflow-x-hidden">
+    <!-- 导航栏 -->
+    <header class="sticky top-0 z-50 bg-minecraft-darkgreen text-white shadow-lg transition-all duration-300">
+        <nav class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <div class="w-10 h-10 bg-minecraft-green rounded-sm flex items-center justify-center transform rotate-45 hover:rotate-0 transition-all duration-300">
+                    <i class="fa fa-cube text-white text-xl"></i>
+                </div>
+                <span class="text-xl md:text-2xl font-bold tracking-wide">MINECRAFT</span>
+            </div>
+
+            <!-- 桌面导航菜单 -->
+            <ul class="hidden md:flex items-center space-x-8">
+                <li><a href="#home" class="hover:text-minecraft-accent transition-colors duration-300">首页</a></li>
+                <li><a href="#team" class="hover:text-minecraft-accent transition-colors duration-300">制作团队</a></li>
+                <li><a href="#history" class="hover:text-minecraft-accent transition-colors duration-300">发展历程</a></li>
+                <li><a href="#game" class="hover:text-minecraft-accent transition-colors duration-300">游戏展示</a></li>
+                <li><a href="encyclopedia.html" class="hover:text-minecraft-accent transition-colors duration-300">方块百科</a></li>
+                <li><a href="#download" class="hover:text-minecraft-accent transition-colors duration-300">下载中心</a></li>
+            </ul>
+
+            <!-- 移动端菜单按钮 -->
+            <button class="md:hidden text-white focus:outline-none" id="menu-toggle">
+                <i class="fa fa-bars text-2xl"></i>
+            </button>
+        </nav>
+
+        <!-- 移动端导航菜单 -->
+        <div class="md:hidden hidden bg-minecraft-darkgreen w-full py-4 px-6 absolute shadow-lg" id="mobile-menu">
+            <ul class="space-y-4">
+                <li><a href="#home" class="block py-2 hover:text-minecraft-accent transition-colors duration-300">首页</a></li>
+                <li><a href="#team" class="block py-2 hover:text-minecraft-accent transition-colors duration-300">制作团队</a></li>
+                <li><a href="#history" class="block py-2 hover:text-minecraft-accent transition-colors duration-300">发展历程</a></li>
+                <li><a href="#game" class="block py-2 hover:text-minecraft-accent transition-colors duration-300">游戏展示</a></li>
+                <li><a href="encyclopedia.html" class="block py-2 hover:text-minecraft-accent transition-colors duration-300">方块百科</a></li>
+                <li><a href="#download" class="block py-2 hover:text-minecraft-accent transition-colors duration-300">下载中心</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <!-- 英雄区域 -->
+    <section id="home" class="relative min-h-screen flex items-center justify-center bg-cover bg-center overflow-hidden" style="background-image: url('images/background/OIP-C.png');">
+        <!-- 遮罩层已移除 -->
+        <div class="absolute inset-0 grass-texture opacity-30"></div>
+
+        <!-- 视频背景 -->
+        <div class="absolute inset-0 z-0">
+            <!-- 视频无法播放时使用图片背景 -->
+            <div class="object-cover w-full h-full opacity-60">
+                <img src="images/background.three/OIP-C.png" alt="Minecraft背景" class="object-cover w-full h-full">
+            </div>
+        </div>
+
+        <div class="container mx-auto px-4 z-20 text-center">
+            <div class="max-w-4xl mx-auto">
+                <h1 class="text-[clamp(2.5rem,6vw,5rem)] font-bold text-white leading-tight text-shadow mb-6 animate-float">
+                    探索无限可能的方块世界
+                </h1>
+                <p class="text-[clamp(1rem,2vw,1.25rem)] text-white/90 mb-8 max-w-2xl mx-auto text-shadow">
+                    在Minecraft中，你可以建造、探索、冒险，创造属于你自己的世界。无论是单人游戏还是多人联机，都能带来无限乐趣。
+                </p>
+                <div class="flex flex-col sm:flex-row justify-center gap-4">
+                    <a href="#game" class="px-8 py-4 bg-minecraft-green hover:bg-minecraft-secondary text-white font-bold rounded-lg shadow-lg transform transition-all duration-300 hover-scale flex items-center justify-center gap-2">
+                        <i class="fa fa-gamepad"></i> 开始游戏
+                    </a>
+                    <a href="#download" class="px-8 py-4 bg-minecraft-accent hover:bg-yellow-400 text-minecraft-darkgreen font-bold rounded-lg shadow-lg transform transition-all duration-300 hover-scale flex items-center justify-center gap-2">
+                        <i class="fa fa-download"></i> 立即下载
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 z-20 animate-bounce">
+            <a href="#about" class="text-white/80 hover:text-white transition-colors duration-300">
+                <i class="fa fa-chevron-down text-3xl"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- 关于游戏 -->
+    <section id="about" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(1.8rem,4vw,3rem)] font-bold text-minecraft-darkgreen mb-4">关于Minecraft</h2>
+                <div class="w-24 h-1 bg-minecraft-green mx-auto"></div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-12 items-center mb-20">
+                <div class="order-2 md:order-1">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">无限创造力的沙盒游戏</h3>
+                    <p class="text-gray-600 mb-6 leading-relaxed">
+                        Minecraft是一款由Mojang Studios开发的沙盒游戏，玩家可以在一个由方块组成的三维世界中自由建造和探索。游戏于2011年正式发布，迅速成为全球最受欢迎的游戏之一。
+                    </p>
+                    <p class="text-gray-600 mb-8 leading-relaxed">
+                        在Minecraft中，你可以收集资源、制作工具、建造房屋、探索洞穴、与怪物战斗，甚至可以使用红石电路创造复杂的机械装置。游戏提供多种模式，包括生存模式、创造模式、冒险模式等，满足不同玩家的需求。
+                    </p>
+                    <div class="flex flex-wrap gap-4">
+                        <div class="flex items-center gap-2 bg-gray-100 px-4 py-2 rounded-lg">
+                            <i class="fa fa-users text-minecraft-green text-xl"></i>
+                            <span>多人联机</span>
+                        </div>
+                        <div class="flex items-center gap-2 bg-gray-100 px-4 py-2 rounded-lg">
+                            <i class="fa fa-cube text-minecraft-diamond text-xl"></i>
+                            <span>无限创造</span>
+                        </div>
+                        <div class="flex items-center gap-2 bg-gray-100 px-4 py-2 rounded-lg">
+                            <i class="fa fa-paint-brush text-minecraft-accent text-xl"></i>
+                            <span>自定义皮肤</span>
+                        </div>
+                        <div class="flex items-center gap-2 bg-gray-100 px-4 py-2 rounded-lg">
+                            <i class="fa fa-map-o text-minecraft-wood text-xl"></i>
+                            <span>探索世界</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="order-1 md:order-2 flex justify-center">
+                    <div class="relative w-full max-w-md">
+                        <img src="images/background.three/OIP-C.png" alt="Minecraft游戏截图" class="w-full h-auto rounded-lg shadow-2xl z-10 relative hover-scale">
+                        <div class="absolute -bottom-6 -right-6 w-full h-full bg-minecraft-green rounded-lg z-0"></div>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div class="mb-20">
+
+            </div>
+
+            <!-- 智能体聊天窗口 -->
+            <div class="mb-20">
+                <div class="text-center mb-12">
+                    <h3 class="text-2xl font-bold text-minecraft-darkgreen mb-4">Minecraft智能助手</h3>
+                    <p class="text-gray-600 max-w-2xl mx-auto">有任何关于Minecraft的问题？我们的智能助手随时为你解答</p>
+                </div>
+                <div class="max-w-2xl mx-auto bg-gray-50 rounded-xl shadow-lg overflow-hidden border border-gray-200">
+                    <div class="bg-minecraft-darkgreen text-white p-4 flex justify-between items-center">
+                        <h4 class="font-bold text-lg">Minecraft助手</h4>
+                        <div class="flex gap-2">
+                            <span class="w-3 h-3 bg-red-500 rounded-full"></span>
+                            <span class="w-3 h-3 bg-yellow-500 rounded-full"></span>
+                            <span class="w-3 h-3 bg-green-500 rounded-full"></span>
+                        </div>
+                    </div>
+                    <div id="chat-messages" class="p-4 h-64 overflow-y-auto space-y-4 bg-white">
+                        <div class="flex items-start gap-2">
+                            <div class="text-minecraft-green text-2xl flex-shrink-0">
+                                <i class="fa fa-robot"></i>
+                            </div>
+                            <div class="bg-gray-100 rounded-lg p-3 max-w-[80%]">
+                                <p class="text-gray-700">你好！我是Minecraft智能助手，有什么可以帮助你的吗？</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-4 border-t border-gray-200">
+                        <div class="flex gap-2">
+                            <input type="text" id="user-input" placeholder="输入你的问题..." class="flex-1 px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-minecraft-green focus:border-transparent">
+                            <button id="send-btn" class="bg-minecraft-green hover:bg-minecraft-secondary text-white px-4 py-2 rounded-lg transition-colors duration-300">
+                                <i class="fa fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 本地视频 -->
+            <div class="mb-20">
+                <div class="text-center mb-12">
+                    <h3 class="text-2xl font-bold text-minecraft-darkgreen mb-4">Minecraft精彩视频</h3>
+                    <p class="text-gray-600 max-w-2xl mx-auto">观看Minecraft的精彩内容和特色玩法</p>
+                </div>
+                <div class="relative w-full max-w-4xl mx-auto rounded-xl overflow-hidden shadow-2xl bg-black">
+                    <div class="w-full max-w-4xl mx-auto rounded-xl overflow-hidden shadow-2xl bg-black text-white text-center p-10">
+                        <h3 class="text-xl font-bold mb-4">视频播放选项</h3>
+                        <p class="mb-6">由于浏览器安全限制，视频可能无法直接播放</p>
+                        <a href="video_download.html" class="inline-block bg-minecraft-green hover:bg-minecraft-secondary text-white px-6 py-3 rounded-lg transition-colors duration-300 font-medium">
+                            访问视频下载页面
+                        </a>
+                        <p class="mt-4 text-sm text-gray-300">或者 <a href="video/9e5b6bc0034f82e73ffc4fb6b90acef7.mp4" download class="text-minecraft-accent hover:underline">直接下载视频</a></p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- 方块百科折叠面板 -->
+    <section class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h3 class="text-2xl font-bold text-minecraft-darkgreen mb-4">方块百科</h3>
+                <p class="text-gray-600 max-w-2xl mx-auto">探索Minecraft中各种方块的属性和用途</p>
+            </div>
+            <div class="max-w-4xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200">
+                <div id="encyclopedia-toggle" class="w-full bg-minecraft-green text-white p-4 flex justify-between items-center cursor-pointer hover:bg-minecraft-secondary transition-colors duration-300">
+                    <h4 class="font-bold text-lg">展开方块百科</h4>
+                    <i class="fa fa-chevron-down transition-transform duration-300"></i>
+                </div>
+                <div id="encyclopedia-content" class="hidden p-6 border-t border-gray-200">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <a href="encyclopedia.html#blocks" class="bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition-colors duration-300 hover-scale">
+                            <div class="text-minecraft-stone text-4xl mb-2"><i class="fa fa-cubes"></i></div>
+                            <h5 class="font-bold text-lg mb-1">基础方块</h5>
+                            <p class="text-gray-600 text-sm">了解各种基础方块的特性和用途</p>
+                        </a>
+                        <a href="encyclopedia.html#ores" class="bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition-colors duration-300 hover-scale">
+                            <div class="text-minecraft-diamond text-4xl mb-2"><i class="fa fa-diamond"></i></div>
+                            <h5 class="font-bold text-lg mb-1">矿石资源</h5>
+                            <p class="text-gray-600 text-sm">探索各种矿石的分布和开采方法</p>
+                        </a>
+                        <a href="encyclopedia.html#biomes" class="bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition-colors duration-300 hover-scale">
+                            <div class="text-minecraft-grass text-4xl mb-2"><i class="fa fa-tree"></i></div>
+                            <h5 class="font-bold text-lg mb-1">生物群系</h5>
+                            <p class="text-gray-600 text-sm">了解不同生物群系的特点和资源</p>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 制作团队 -->
+    <section id="team" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(1.8rem,4vw,3rem)] font-bold text-minecraft-darkgreen mb-4">制作团队</h2>
+                <div class="w-24 h-1 bg-minecraft-green mx-auto"></div>
+                <p class="mt-4 text-gray-600 max-w-2xl mx-auto">Minecraft背后的创意团队，致力于打造最好的沙盒游戏体验</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- 团队成员1 -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden hover-scale transition-all duration-300">
+                    <div class="relative h-64 bg-gray-200">
+                        <div style="width: 100%; height: 100%;"><img src="images/people/Markus Alexej Persson/markus_persson.png" alt="马库斯·佩尔松" class="w-full h-full object-cover"></div>
+                        <div class="absolute bottom-0 left-0 p-6">
+                            <h3 class="text-xl font-bold text-white">马库斯·佩尔松</h3>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <p class="text-minecraft-green font-semibold mb-2">创始人 & 首席设计师</p>
+                        <p class="text-gray-600 text-sm">Minecraft的创造者，最初的代码和游戏概念都来自他的创意。马库斯·佩尔松，别名Notch，是一位瑞典游戏设计师和程序员。他在2009年发布了Minecraft的第一个版本，这款游戏迅速获得了全球玩家的喜爱。2014年，他将Mojang Studios出售给微软后逐渐淡出游戏开发。</p>
+                    </div>
+                </div>
+
+                <!-- 团队成员2 -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden hover-scale transition-all duration-300">
+                    <div class="relative h-64 bg-gray-200">
+                        <div style="width: 100%; height: 100%;"><img src="images/people/Jens Jeb Bergensten/OIP-C.png" alt="延斯·伯根斯坦" class="w-full h-full object-cover"></div>
+                        <div class="absolute bottom-0 left-0 p-6">
+                            <h3 class="text-xl font-bold text-white">延斯·伯根斯坦</h3>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <p class="text-minecraft-green font-semibold mb-2">首席开发者</p>
+                        <p class="text-gray-600 text-sm">负责Minecraft的主要开发工作，带领团队不断更新和改进游戏。延斯·伯根斯坦，别名Jeb，在Minecraft早期开发阶段加入团队，2011年成为游戏的主要开发者。他负责引入了许多关键特性，如红石系统、村民交易和末影龙等。</p>
+                    </div>
+                </div>
+
+                <!-- 团队成员3 -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden hover-scale transition-all duration-300">
+                    <div class="relative h-64 bg-gray-200">
+                        <div style="width: 100%; height: 100%;"><img src="images/people/Helena Ljungberg/OIP-C.png" alt="海伦娜·永贝里" class="w-full h-full object-cover"></div>
+                        <div class="absolute bottom-0 left-0 p-6">
+                            <h3 class="text-xl font-bold text-white">海伦娜·永贝里</h3>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <p class="text-minecraft-green font-semibold mb-2">美术总监</p>
+                        <p class="text-gray-600 text-sm">负责Minecraft的视觉风格和艺术 direction，保持游戏的独特美感。海伦娜·永贝里是Mojang Studios的资深美术设计师，她设计了许多Minecraft的标志性角色和生物，包括Alex皮肤和各种怪物的外观。</p>
+                    </div>
+                </div>
+
+                <!-- 团队成员4 -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden hover-scale transition-all duration-300">
+                    <div class="relative h-64 bg-gray-200">
+                        <div style="width: 100%; height: 100%;"><img src="images/people/Daniel Cassirer/daniel_cassirer.png" alt="丹尼尔·卡西尔" class="w-full h-full object-cover"></div>
+                        <div class="absolute bottom-0 left-0 p-6">
+                            <h3 class="text-xl font-bold text-white">丹尼尔·卡西尔</h3>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <p class="text-minecraft-green font-semibold mb-2">音效设计师</p>
+                        <p class="text-gray-600 text-sm">为Minecraft创作独特的音效和音乐，增强游戏的沉浸感。丹尼尔·卡西尔负责Minecraft的所有音效和音乐创作，包括标志性的背景音乐和各种方块的破坏声音。他的作品为游戏增添了独特的氛围和沉浸感。</p>
+                    </div>
+                </div>
+
+                <!-- 团队成员5 -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden hover-scale transition-all duration-300">
+                    <div class="relative h-64 bg-gray-200">
+                        <div style="width: 100%; height: 100%;"><img src="images/people/Eric Brown/OIP-C.png" alt="埃里克·布朗" class="w-full h-full object-cover"></div>
+                        <div class="absolute bottom-0 left-0 p-6">
+                            <h3 class="text-xl font-bold text-white">埃里克·布朗</h3>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <p class="text-minecraft-green font-semibold mb-2">关卡设计师</p>
+                        <p class="text-gray-600 text-sm">负责Minecraft的世界生成和关卡设计。埃里克·布朗设计了Minecraft的地形生成算法和各种生物群系，确保每个玩家的游戏体验都是独特的。他还负责设计了末地和下界等维度的结构。</p>
+                    </div>
+                </div>
+
+                <!-- 团队成员6 -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden hover-scale transition-all duration-300">
+                    <div class="relative h-64 bg-gray-200">
+                        <div style="width: 100%; height: 100%;"><img src="images/people/Emily Zhang/OIP-C.png" alt="艾米丽·张" class="w-full h-full object-cover"></div>
+                        <div class="absolute bottom-0 left-0 p-6">
+                            <h3 class="text-xl font-bold text-white">艾米丽·张</h3>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <p class="text-minecraft-green font-semibold mb-2">社区经理</p>
+                        <p class="text-gray-600 text-sm">负责Minecraft社区的运营和管理。艾米丽·张致力于维护Minecraft的社区生态，组织线上线下活动，收集玩家反馈，并与开发团队沟通，确保游戏能够满足玩家的需求和期望。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 发展历程 -->
+    <section id="history" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(1.8rem,4vw,3rem)] font-bold text-minecraft-darkgreen mb-4">发展历程</h2>
+                <div class="w-24 h-1 bg-minecraft-green mx-auto"></div>
+                <p class="mt-4 text-gray-600 max-w-2xl mx-auto">Minecraft从一个简单的独立游戏发展成为全球现象的历程</p>
+            </div>
+
+            <div class="relative">
+                <!-- 时间轴 -->
+                <div class="absolute left-1/2 transform -translate-x-1/2 h-full w-1 bg-minecraft-green/30"></div>
+
+                <!-- 时间点1 -->
+                <div class="relative mb-16 md:mb-24">
+                    <div class="flex flex-col md:flex-row items-center">
+                        <div class="md:w-1/2 md:pr-12 md:text-right order-2 md:order-1 mt-8 md:mt-0">
+                            <h3 class="text-2xl font-bold text-gray-800 mb-2">最初版本发布</h3>
+                            <p class="text-gray-600">马库斯·佩尔松发布了Minecraft的第一个公开版本，当时称为"Cave Game"。这是一个简单的3D沙盒游戏原型，只有最基本的方块放置和破坏功能。游戏最初只是马库斯的一个个人项目，但很快吸引了一批忠实的玩家。</p>
+                        </div>
+                        <div class="md:w-8 md:h-8 rounded-full bg-minecraft-green border-4 border-white z-10 flex items-center justify-center order-1 md:order-2">
+                            <span class="text-white font-bold"></span>
+                        </div>
+                        <div class="md:w-1/2 md:pl-12 hidden md:block order-3"></div>
+                    </div>
+                    <div class="absolute left-1/2 transform -translate-x-1/2 -top-6 text-minecraft-darkgreen font-bold text-lg">2009年</div>
+                </div>
+
+                <!-- 时间点2 -->
+                <div class="relative mb-16 md:mb-24">
+                    <div class="flex flex-col md:flex-row items-center">
+                        <div class="md:w-1/2 md:pr-12 hidden md:block order-1"></div>
+                        <div class="md:w-8 md:h-8 rounded-full bg-minecraft-green border-4 border-white z-10 flex items-center justify-center order-2">
+                            <span class="text-white font-bold"></span>
+                        </div>
+                        <div class="md:w-1/2 md:pl-12 order-3 mt-8 md:mt-0">
+                            <h3 class="text-2xl font-bold text-gray-800 mb-2">Alpha和Beta版本</h3>
+                            <p class="text-gray-600">Minecraft进入Alpha和Beta阶段，逐渐添加了更多功能，如生存模式、怪物、方块种类、 crafting系统等。游戏的 popularity 迅速增长，社区开始形成，玩家分享自己的作品和创意。这段时间，Mojang Studios成立，马库斯不再是唯一的开发者。</p>
+                        </div>
+                    </div>
+                    <div class="absolute left-1/2 transform -translate-x-1/2 -top-6 text-minecraft-darkgreen font-bold text-lg">2010-2011年</div>
+                </div>
+
+                <!-- 时间点3 -->
+                <div class="relative mb-16 md:mb-24">
+                    <div class="flex flex-col md:flex-row items-center">
+                        <div class="md:w-1/2 md:pr-12 md:text-right order-2 md:order-1 mt-8 md:mt-0">
+                            <h3 class="text-2xl font-bold text-gray-800 mb-2">正式版发布</h3>
+                            <p class="text-gray-600">Minecraft 1.0正式版发布，包含了生存模式、创造模式、末地等核心内容。游戏迅速获得了广泛关注，成为独立游戏界的一匹黑马。正式版的发布标志着Minecraft从一个实验性项目转变为成熟的商业产品。</p>
+                        </div>
+                        <div class="md:w-8 md:h-8 rounded-full bg-minecraft-green border-4 border-white z-10 flex items-center justify-center order-1 md:order-2">
+                            <span class="text-white font-bold"></span>
+                        </div>
+                        <div class="md:w-1/2 md:pl-12 hidden md:block order-3"></div>
+                    </div>
+                    <div class="absolute left-1/2 transform -translate-x-1/2 -top-6 text-minecraft-darkgreen font-bold text-lg">2011年</div>
+                </div>
+
+                <!-- 时间点4 -->
+                <div class="relative mb-16 md:mb-24">
+                    <div class="flex flex-col md:flex-row items-center">
+                        <div class="md:w-1/2 md:pr-12 hidden md:block order-1"></div>
+                        <div class="md:w-8 md:h-8 rounded-full bg-minecraft-green border-4 border-white z-10 flex items-center justify-center order-2">
+                            <span class="text-white font-bold"></span>
+                        </div>
+                        <div class="md:w-1/2 md:pl-12 order-3 mt-8 md:mt-0">
+                            <h3 class="text-2xl font-bold text-gray-800 mb-2">跨平台扩展</h3>
+                            <p class="text-gray-600">Minecraft开始向多个平台扩展，包括移动设备(Xbox、PlayStation等游戏机)。基岩版(Bedrock Edition)的开发使得Minecraft可以在不同平台之间实现交叉游戏。这段时间，游戏不断更新，添加了更多生物、方块和玩法。</p>
+                        </div>
+                    </div>
+                    <div class="absolute left-1/2 transform -translate-x-1/2 -top-6 text-minecraft-darkgreen font-bold text-lg">2012-2014年</div>
+                </div>
+
+                <!-- 时间点5 -->
+                <div class="relative mb-16 md:mb-24">
+                    <div class="flex flex-col md:flex-row items-center">
+                        <div class="md:w-1/2 md:pr-12 md:text-right order-2 md:order-1 mt-8 md:mt-0">
+                            <h3 class="text-2xl font-bold text-gray-800 mb-2">微软收购</h3>
+                            <p class="text-gray-600">微软宣布以25亿美元收购Mojang Studios及其Minecraft知识产权。这一收购使Minecraft获得了更大的资源支持，加速了跨平台发展。马库斯·佩尔松在收购后逐渐淡出游戏开发，但Minecraft的开发仍在继续。</p>
+                        </div>
+                        <div class="md:w-8 md:h-8 rounded-full bg-minecraft-green border-4 border-white z-10 flex items-center justify-center order-1 md:order-2">
+                            <span class="text-white font-bold"></span>
+                        </div>
+                        <div class="md:w-1/2 md:pl-12 hidden md:block order-3"></div>
+                    </div>
+                    <div class="absolute left-1/2 transform -translate-x-1/2 -top-6 text-minecraft-darkgreen font-bold text-lg">2014年</div>
+                </div>
+
+                <!-- 时间点6 -->
+                <div class="relative">
+                    <div class="flex flex-col md:flex-row items-center">
+                        <div class="md:w-1/2 md:pr-12 hidden md:block order-1"></div>
+                        <div class="md:w-8 md:h-8 rounded-full bg-minecraft-green border-4 border-white z-10 flex items-center justify-center order-2">
+                            <span class="text-white font-bold"></span>
+                        </div>
+                        <div class="md:w-1/2 md:pl-12 order-3 mt-8 md:mt-0">
+                            <h3 class="text-2xl font-bold text-gray-800 mb-2">持续发展</h3>
+                            <p class="text-gray-600">Minecraft不断更新，添加了新的生物、维度、方块和玩法。游戏已售出超过2亿份，成为史上最畅销的电子游戏之一，拥有庞大的社区和活跃的玩家基础。近年来，Mojang Studios推出了多个重大更新，如"洞穴与山崖"、"荒野更新"等，不断为游戏注入新的活力。</p>
+                        </div>
+                    </div>
+                    <div class="absolute left-1/2 transform -translate-x-1/2 -top-6 text-minecraft-darkgreen font-bold text-lg">2015年至今</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 游戏展示 -->
+    <section id="game" class="py-20 bg-gray-900 text-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(1.8rem,4vw,3rem)] font-bold text-minecraft-green mb-4">游戏展示</h2>
+                <div class="w-24 h-1 bg-minecraft-green mx-auto"></div>
+                <p class="mt-4 text-gray-300 max-w-2xl mx-auto">体验我们基于Minecraft创作的独特游戏</p>
+            </div>
+
+            <div class="bg-gray-800 rounded-xl shadow-2xl overflow-hidden border border-gray-700">
+                <div class="p-6 md:p-8 bg-gray-850 border-b border-gray-700">
+                    <h3 class="text-2xl font-bold text-white mb-2">我的世界简化版 - 僵尸实体增强版</h3>
+                    <p class="text-gray-300">这是一款基于Three.js的Minecraft简化版游戏，专注于僵尸战斗和资源收集。</p>
+                </div>
+                <div class="p-4 md:p-8">
+                    <!-- 游戏嵌入 -->
+                    <div class="relative w-full aspect-video bg-black rounded-lg overflow-hidden">
+                        <iframe src="GAME/deepseek_html_20250805_495af5 (1).html" class="w-full h-full border-0"></iframe>
+                        <div class="absolute top-4 right-4 bg-minecraft-darkgreen/80 hover:bg-minecraft-green text-white px-3 py-1 rounded-md text-sm font-bold transition-colors duration-300 cursor-pointer" onclick="this.parentElement.requestFullscreen();">
+                            <i class="fa fa-expand"></i> 全屏
+                        </div>
+                    </div>
+                    <div class="grid md:grid-cols-3 gap-6 mt-8">
+                        <div class="bg-gray-850 p-5 rounded-lg border border-gray-700">
+                            <div class="text-minecraft-green mb-3"><i class="fa fa-info-circle text-xl"></i></div>
+                            <h4 class="text-lg font-bold text-white mb-2">游戏说明</h4>
+                            <p class="text-gray-300 text-sm">在这个简化版Minecraft中，你需要收集资源、建造防御工事，并抵御僵尸的进攻。游戏包含多种方块和武器系统。</p>
+                        </div>
+                        <div class="bg-gray-850 p-5 rounded-lg border border-gray-700">
+                            <div class="text-minecraft-accent mb-3"><i class="fa fa-keyboard-o text-xl"></i></div>
+                            <h4 class="text-lg font-bold text-white mb-2">控制方式</h4>
+                            <p class="text-gray-300 text-sm">WASD移动，鼠标瞄准，左键攻击/破坏方块，右键放置方块，数字键1-9切换物品，E键打开背包。</p>
+                        </div>
+                        <div class="bg-gray-850 p-5 rounded-lg border border-gray-700">
+                            <div class="text-minecraft-diamond mb-3"><i class="fa fa-star text-xl"></i></div>
+                            <h4 class="text-lg font-bold text-white mb-2">游戏特色</h4>
+                            <p class="text-gray-300 text-sm">增强的僵尸AI，日夜循环系统，资源收集与制作系统，方块建造系统，多种武器和工具。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 方块百科链接 -->
+    <section class="py-16 bg-minecraft-green text-white">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold mb-4">探索Minecraft方块百科</h2>
+            <p class="text-white/80 mb-8 max-w-2xl mx-auto">查找所有原版Minecraft方块、武器、护甲和区域的详细信息</p>
+            <a href="encyclopedia.html" class="inline-flex items-center gap-2 px-8 py-4 bg-white text-minecraft-darkgreen font-bold rounded-lg shadow-lg hover:bg-gray-100 transition-colors duration-300 hover-scale">
+                <i class="fa fa-book"></i> 访问方块百科
+            </a>
+        </div>
+    </section>
+
+    <!-- 下载区域 -->
+    <section id="download" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(1.8rem,4vw,3rem)] font-bold text-minecraft-darkgreen mb-4">下载中心</h2>
+                <div class="w-24 h-1 bg-minecraft-green mx-auto"></div>
+                <p class="mt-4 text-gray-600 max-w-2xl mx-auto">获取最新版本的Minecraft和精彩模组</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- 游戏下载 -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200 hover-scale transition-all duration-300">
+                    <div class="bg-minecraft-darkgreen p-6 text-white">
+                        <h3 class="text-xl font-bold flex items-center gap-2"><i class="fa fa-download"></i> 游戏下载</h3>
+                    </div>
+                    <div class="p-6">
+                        <ul class="space-y-4">
+                            <li class="flex items-center justify-between border-b pb-3">
+                                <span class="font-medium">Java版</span>
+                                <a href="https://www.minecraft.net/zh-hans/download" target="_blank" class="text-minecraft-green hover:text-minecraft-darkgreen transition-colors duration-300 flex items-center gap-1"><i class="fa fa-external-link"></i> 下载</a>
+                            </li>
+                            <li class="flex items-center justify-between border-b pb-3">
+                                <span class="font-medium">基岩版</span>
+                                <a href="https://www.minecraft.net/zh-hans/download" class="text-minecraft-green hover:text-minecraft-darkgreen transition-colors duration-300 flex items-center gap-1"><i class="fa fa-external-link"></i> 下载</a>
+                            </li>
+                            <li class="flex items-center justify-between border-b pb-3">
+                                <span class="font-medium">教育版</span>
+                                <a href="https://education.minecraft.net/zh-cn/download" target="_blank" class="text-minecraft-green hover:text-minecraft-darkgreen transition-colors duration-300 flex items-center gap-1"><i class="fa fa-external-link"></i> 下载</a>
+                            </li>
+                            <li class="flex items-center justify-between">
+                                <span class="font-medium">启动器</span>
+                                <a href="https://education.minecraft.net/zh-cn/download" class="text-minecraft-green hover:text-minecraft-darkgreen transition-colors duration-300 flex items-center gap-1"><i class="fa fa-external-link"></i> 下载</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 模组下载 -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200 hover-scale transition-all duration-300">
+                    <div class="bg-minecraft-diamond p-6 text-white">
+                        <h3 class="text-xl font-bold flex items-center gap-2"><i class="fa fa-puzzle-piece"></i> 模组下载</h3>
+                    </div>
+                    <div class="p-6">
+                        <ul class="space-y-4">
+                            <li class="flex items-center justify-between border-b pb-3">
+                                <span class="font-medium">Optifine</span>
+                                <a href="https://optifine.net/downloads" target="_blank" class="text-minecraft-green hover:text-minecraft-darkgreen transition-colors duration-300 flex items-center gap-1"><i class="fa fa-external-link"></i> 下载</a>
+                            </li>
+                            <li class="flex items-center justify-between border-b pb-3">
+                                <span class="font-medium">forge</span>
+                                <a href="https://files.minecraftforge.net/" target="_blank" class="text-minecraft-green hover:text-minecraft-darkgreen transition-colors duration-300 flex items-center gap-1"><i class="fa fa-external-link"></i> 下载</a>
+                            </li>
+                            <li class="flex items-center justify-between border-b pb-3">
+                                <span class="font-medium">Fabric</span>
+                                <a href="https://files.minecraftforge.net/" class="text-minecraft-green hover:text-minecraft-darkgreen transition-colors duration-300 flex items-center gap-1"><i class="fa fa-external-link"></i> 下载</a>
+                            </li>
+                            <li class="flex items-center justify-between">
+                                <span class="font-medium">更多模组</span>
+                                <a href="https://www.curseforge.com/minecraft/mods" target="_blank" class="text-minecraft-green hover:text-minecraft-darkgreen transition-colors duration-300 flex items-center gap-1"><i class="fa fa-external-link"></i> 浏览</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 社区链接 -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200 hover-scale transition-all duration-300">
+                    <div class="bg-minecraft-accent p-6 text-minecraft-darkgreen">
+                        <h3 class="text-xl font-bold flex items-center gap-2"><i class="fa fa-users"></i> 社区链接</h3>
+                    </div>
+                    <div class="p-6">
+                        <ul class="space-y-4">
+                            <li class="flex items-center justify-between border-b pb-3">
+                                <span class="font-medium">官方论坛</span>
+                                <a href="https://www.minecraftforum.net/" target="_blank" class="text-minecraft-green hover:text-minecraft-darkgreen transition-colors duration-300 flex items-center gap-1"><i class="fa fa-external-link"></i> 访问</a>
+                            </li>
+                            <li class="flex items-center justify-between border-b pb-3">
+                                <span class="font-medium">Reddit</span>
+                                <a href="https://www.reddit.com/r/Minecraft/" target="_blank" class="text-minecraft-green hover:text-minecraft-darkgreen transition-colors duration-300 flex items-center gap-1"><i class="fa fa-external-link"></i> 访问</a>
+                            </li>
+                            <li class="flex items-center justify-between border-b pb-3">
+                                <span class="font-medium">YouTube</span>
+                                <a href="https://www.youtube.com/minecraft" target="_blank" class="text-minecraft-green hover:text-minecraft-darkgreen transition-colors duration-300 flex items-center gap-1"><i class="fa fa-external-link"></i> 访问</a>
+                            </li>
+                            <li class="flex items-center justify-between">
+                                <span class="font-medium">Discord</span>
+                                <a href="https://discord.gg/minecraft" target="_blank" class="text-minecraft-green hover:text-minecraft-darkgreen transition-colors duration-300 flex items-center gap-1"><i class="fa fa-external-link"></i> 加入</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="bg-minecraft-darkgreen text-white pt-16 pb-8">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-4 gap-8 mb-12">
+                <div>
+                    <div class="flex items-center space-x-2 mb-6">
+                        <div class="w-10 h-10 bg-minecraft-green rounded-sm flex items-center justify-center transform rotate-45">
+                            <i class="fa fa-cube text-white text-xl"></i>
+                        </div>
+                        <span class="text-xl font-bold tracking-wide">MINECRAFT</span>
+                    </div>
+                    <p class="text-gray-300 mb-6">探索无限可能的方块世界，释放你的创造力。</p>
+                    <div class="flex space-x-4">
+                        <a href="https://www.facebook.com/Minecraft/" class="text-white hover:text-minecraft-accent transition-colors duration-300"><i class="fa fa-facebook"></i></a>
+                        <a href="https://twitter.com/Minecraft" class="text-white hover:text-minecraft-accent transition-colors duration-300"><i class="fa fa-twitter"></i></a>
+                        <a href="https://www.instagram.com/minecraft/" class="text-white hover:text-minecraft-accent transition-colors duration-300"><i class="fa fa-instagram"></i></a>
+                        <a href="https://www.youtube.com/minecraft" class="text-white hover:text-minecraft-accent transition-colors duration-300"><i class="fa fa-youtube-play"></i></a>
+                        <a href="https://discord.gg/minecraft" class="text-white hover:text-minecraft-accent transition-colors duration-300"><i class="fa fa-discord"></i></a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-6">快速链接</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#home" class="text-gray-300 hover:text-white transition-colors duration-300">首页</a></li>
+                        <li><a href="#team" class="text-gray-300 hover:text-white transition-colors duration-300">制作团队</a></li>
+                        <li><a href="#history" class="text-gray-300 hover:text-white transition-colors duration-300">发展历程</a></li>
+                        <li><a href="#game" class="text-gray-300 hover:text-white transition-colors duration-300">游戏展示</a></li>
+                        <li><a href="encyclopedia.html" class="text-gray-300 hover:text-white transition-colors duration-300">方块百科</a></li>
+                        <li><a href="download.html" class="text-gray-300 hover:text-white transition-colors duration-300">下载中心</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-6">支持</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-gray-300 hover:text-white transition-colors duration-300">帮助中心</a></li>
+                        <li><a href="#" class="text-gray-300 hover:text-white transition-colors duration-300">常见问题</a></li>
+                        <li><a href="#" class="text-gray-300 hover:text-white transition-colors duration-300">联系我们</a></li>
+                        <li><a href="#" class="text-gray-300 hover:text-white transition-colors duration-300">隐私政策</a></li>
+                        <li><a href="#" class="text-gray-300 hover:text-white transition-colors duration-300">使用条款</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-6">订阅更新</h4>
+                    <p class="text-gray-300 mb-4">获取最新的Minecraft新闻和更新信息</p>
+                    <form class="mb-4">
+                        <div class="flex">
+                            <input type="email" placeholder="你的邮箱地址" class="px-4 py-2 rounded-l-lg w-full focus:outline-none text-gray-800">
+                            <button type="submit" class="bg-minecraft-green hover:bg-minecraft-secondary text-white px-4 py-2 rounded-r-lg transition-colors duration-300">
+                                <i class="fa fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </form>
+                    <p class="text-gray-400 text-sm">我们尊重您的隐私，不会向第三方分享您的信息。</p>
+                </div>
+            </div>
+            <div class="border-t border-minecraft-darkgreen/50 pt-8 text-center text-gray-400 text-sm">
+                <p>&copy; 2023 Minecraft. 保留所有权利。Minecraft是Mojang Studios的商标。</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 导航菜单切换
+        document.getElementById('menu-toggle').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                    // 关闭移动菜单
+                    document.getElementById('mobile-menu').classList.add('hidden');
+                }
+            });
+        });
+
+        // 导航栏滚动效果
+        window.addEventListener('scroll', function() {
+            const header = document.querySelector('header');
+            if (window.scrollY > 100) {
+                header.classList.add('py-2');
+                header.classList.add('bg-minecraft-darkgreen/95');
+                header.classList.remove('py-3');
+                header.classList.remove('bg-minecraft-darkgreen');
+            } else {
+                header.classList.add('py-3');
+                header.classList.add('bg-minecraft-darkgreen');
+                header.classList.remove('py-2');
+                header.classList.remove('bg-minecraft-darkgreen/95');
+            }
+        });
+
+        // 方块百科折叠面板
+        const encyclopediaToggle = document.getElementById('encyclopedia-toggle');
+        const encyclopediaContent = document.getElementById('encyclopedia-content');
+        const chevronIcon = encyclopediaToggle ? encyclopediaToggle.querySelector('i') : null;
+
+        if (encyclopediaToggle && encyclopediaContent && chevronIcon) {
+            encyclopediaToggle.addEventListener('click', () => {
+                encyclopediaContent.classList.toggle('hidden');
+                chevronIcon.classList.toggle('rotate-180');
+                if (!encyclopediaContent.classList.contains('hidden')) {
+                    encyclopediaToggle.querySelector('h4').textContent = '收起方块百科';
+                } else {
+                    encyclopediaToggle.querySelector('h4').textContent = '展开方块百科';
+                }
+            });
+        }
+
+        // 智能体聊天功能
+        const sendBtn = document.getElementById('send-btn');
+        const userInput = document.getElementById('user-input');
+        const chatMessages = document.getElementById('chat-messages');
+
+        // 预设的智能回答
+        const botResponses = {
+            '你好': '你好！欢迎来到Minecraft百科，有什么可以帮助你的吗？',
+            '怎么玩': 'Minecraft是一款沙盒游戏，你可以在里面收集资源、建造房屋、探索世界。生存模式中需要注意饱食度和怪物，创造模式可以无限使用资源。',
+            '有什么生物': 'Minecraft中有很多生物，包括友好的动物（如牛、羊、猪）、敌对生物（如僵尸、骷髅、苦力怕）和中立生物（如末影人、狼）。',
+            '怎么制作工具': '制作工具需要工作台和相应的材料。例如，木镐需要3个木头和2个木棍，在工作台的3x3网格中按照特定pattern摆放。',
+            '钻石怎么获得': '钻石是Minecraft中非常珍贵的资源，通常生成在地下1-15层，可以用铁镐或更高级的镐子挖掘。钻石可以制作最强大的工具和防具。'
+        };
+
+        // 默认回答
+        const defaultResponse = '抱歉，我不太理解你的问题。你可以尝试问我"怎么玩"、"有什么生物"、"怎么制作工具"或"钻石怎么获得"等问题。';
+
+        // 发送消息函数
+        function sendMessage() {
+            if (!userInput || !chatMessages) return;
+
+            const message = userInput.value.trim();
+            if (message === '') return;
+
+            // 添加用户消息
+            const userMessageElement = document.createElement('div');
+            userMessageElement.className = 'flex items-start gap-2 justify-end';
+            userMessageElement.innerHTML = `
+                <div class="bg-blue-100 rounded-lg p-3 max-w-[80%]">
+                    <p class="text-gray-700">${message}</p>
+                </div>
+                <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white flex-shrink-0">
+                    <i class="fa fa-user"></i>
+                </div>
+            `;
+            chatMessages.appendChild(userMessageElement);
+
+            // 清空输入框
+            userInput.value = '';
+
+            // 滚动到底部
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            // 模拟思考时间
+            setTimeout(() => {
+                // 生成回答
+                let response = defaultResponse;
+                for (const [key, value] of Object.entries(botResponses)) {
+                    if (message.includes(key)) {
+                        response = value;
+                        break;
+                    }
+                }
+
+                // 添加机器人消息
+                const botMessageElement = document.createElement('div');
+                botMessageElement.className = 'flex items-start gap-2';
+                botMessageElement.innerHTML = `
+                    <div class="w-8 h-8 bg-minecraft-green rounded-full flex items-center justify-center text-white flex-shrink-0">
+                        <i class="fa fa-robot"></i>
+                    </div>
+                    <div class="bg-gray-100 rounded-lg p-3 max-w-[80%]">
+                        <p class="text-gray-700">${response}</p>
+                    </div>
+                `;
+                chatMessages.appendChild(botMessageElement);
+
+                // 滚动到底部
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 1000);
+        }
+
+        // 点击发送按钮发送消息
+        if (sendBtn) {
+            sendBtn.addEventListener('click', sendMessage);
+        }
+
+        // 按Enter键发送消息
+        if (userInput) {
+            userInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+        }
+    </script>
+</body>
+</html>
